@@ -63,7 +63,7 @@ function SiteFooter() {
   return <footer className="site-footer"><div className="page-width footer-inner"><a className="brand" href="/"><Logo variant="negative" /></a><p>Architecture · Real Estate · Strategy · Business.<br />Un solo interlocutor del terreno al valor.</p><span className="footer-copy">© {new Date().getFullYear()} Nodo Arq Lab</span></div></footer>
 }
 
-function BlogPage() {
+function BlogArticlePage() {
   return <div className="blog-page">
     <section className="blog-cover" style={{ '--blog-cover': `url(${blogCover})` } as React.CSSProperties}>
       <div className="blog-cover-overlay"></div>
@@ -72,6 +72,7 @@ function BlogPage() {
         <h1>Nodo Arq Lab:<br /><em>seis empresas,</em><br />una visión.</h1>
         <p className="blog-cover-dek">Arquitectura, urbanismo, construcción, estrategia y negocios inmobiliarios conectados bajo una misma visión.</p>
         <div className="blog-cover-meta"><span>01 diciembre 2026</span><span className="hero-line"></span><span>Arquitectura · Real Estate · Estrategia</span></div>
+        <a className="text-link text-link-light blog-back-link" href="/blog">Volver al Blog <span>↗</span></a>
       </div>
     </section>
 
@@ -124,8 +125,44 @@ function HomePage() {
   </main>
 }
 
+function BlogPage() {
+  return <div className="blog-page blog-index-page">
+    <section className="blog-index-hero">
+      <div className="page-width blog-index-heading">
+        <p className="article-kicker">Nodo Journal · Ideas, territorio y valor</p>
+        <h1>El pensamiento detrás<br /><em>del entorno construido.</em></h1>
+        <p>Una mirada a los proyectos, métodos y conversaciones que conectan arquitectura, urbanismo, real estate y estrategia.</p>
+      </div>
+    </section>
+    <main className="page-width blog-index-main">
+      <p className="section-kicker">01 <span>Entrada destacada</span></p>
+      <article className="featured-blog-card">
+        <div className="featured-blog-image" style={{ backgroundImage: `url(${blogCover})` }}></div>
+        <div className="featured-blog-copy">
+          <p className="article-kicker">Nodo Journal · 01 · 01 diciembre 2026</p>
+          <h2>Nodo Arq Lab:<br /><em>seis empresas,</em><br />una visión.</h2>
+          <p className="featured-blog-excerpt">El desarrollo de un proyecto inmobiliario va mucho más allá de diseñar y construir un edificio. Implica comprender el territorio, identificar oportunidades, analizar el mercado, estructurar inversiones y transformar ideas en proyectos capaces de generar valor.</p>
+          <p className="featured-blog-description">Conoce el ecosistema multidisciplinario de Nodo Arq Lab y la experiencia de GU Gestión Urbana, Grupo Ideas Panamá, AD architects, URBANISTMO, HYTTE y ad estudio.</p>
+          <a className="text-link" href="/blog/nodo-arq-lab-seis-empresas">Leer entrada completa <span>↗</span></a>
+        </div>
+      </article>
+      <div className="blog-index-divider"><p className="section-kicker">02 <span>Más entradas</span></p><span>Próximamente</span></div>
+      <section className="blog-card-grid" aria-label="Entradas del Blog">
+        <article className="blog-card blog-card-current">
+          <div className="blog-card-image" style={{ backgroundImage: `url(${blogCover})` }}></div>
+          <div className="blog-card-copy"><p className="article-kicker">Arquitectura · Real Estate</p><h3>Nodo Arq Lab:<br /><em>seis empresas, una visión.</em></h3><p>La plataforma que conecta disciplinas y capacidades para transformar oportunidades en proyectos con identidad, viabilidad y valor.</p><a className="text-link" href="/blog/nodo-arq-lab-seis-empresas">Abrir entrada <span>↗</span></a></div>
+        </article>
+        <article className="blog-card blog-card-placeholder"><div className="blog-card-placeholder-mark">02</div><div><p className="article-kicker">Próximamente</p><h3>Conversaciones<br /><em>del Nodo.</em></h3><p>Nuevas ideas sobre ciudad, diseño, inversión y el futuro del entorno construido.</p></div></article>
+        <article className="blog-card blog-card-placeholder"><div className="blog-card-placeholder-mark">03</div><div><p className="article-kicker">Próximamente</p><h3>Del territorio<br /><em>al valor.</em></h3><p>Notas, casos y aprendizajes del trabajo colectivo de Nodo Arq Lab.</p></div></article>
+      </section>
+    </main>
+    <section className="blog-next"><div className="page-width"><p className="article-kicker">Nodo Journal</p><h2>Ideas para transformar<br /><em>el entorno construido.</em></h2><a className="text-link" href="/#contacto">Hablemos de tu proyecto <span>↗</span></a></div></section>
+  </div>
+}
+
 function App() {
-  const isBlog = window.location.pathname === '/blog' || window.location.pathname === '/blog/'
+  const isBlogArticle = window.location.pathname === '/blog/nodo-arq-lab-seis-empresas' || window.location.pathname === '/blog/nodo-arq-lab-seis-empresas/'
+  const isBlog = isBlogArticle || window.location.pathname === '/blog' || window.location.pathname === '/blog/'
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(isBlog)
   useEffect(() => {
@@ -134,7 +171,7 @@ function App() {
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [isBlog])
-  return <div className={`site-shell ${isBlog ? 'blog-shell' : ''}`}><SiteHeader isBlog={isBlog} menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} />{isBlog ? <BlogPage /> : <HomePage />}<SiteFooter /></div>
+  return <div className={`site-shell ${isBlog ? 'blog-shell' : ''}`}><SiteHeader isBlog={isBlog} menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} />{isBlogArticle ? <BlogArticlePage /> : isBlog ? <BlogPage /> : <HomePage />}<SiteFooter /></div>
 }
 
 createRoot(document.getElementById('root')!).render(<App />)
