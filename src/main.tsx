@@ -35,6 +35,42 @@ const process = [
   ['06', 'Comunicar y aprender', 'Identidad, renders, web, datos y retroalimentación: hacemos visible lo construido y devolvemos aprendizaje al ciclo.', 'AD Estudio · todo el ecosistema'],
 ]
 
+const seoByPath: Record<string, { title: string; description: string; image: string; type: string }> = {
+  '/': { title: 'Nodo Arq Lab | Arquitectura, urbanismo y real estate', description: 'Nodo Arq Lab integra arquitectura, urbanismo, construcción, real estate y comunicación para transformar oportunidades en proyectos con identidad y viabilidad.', image: heroImage, type: 'website' },
+  '/blog': { title: 'Blog | Nodo Arq Lab', description: 'Ideas, proyectos y conversaciones sobre arquitectura, urbanismo, real estate y el futuro del entorno construido.', image: blogCover, type: 'website' },
+  '/blog/nodo-arq-lab-seis-empresas': { title: 'Nodo Arq Lab: seis empresas, una visión', description: 'Conoce el ecosistema de Nodo Arq Lab y cómo seis empresas conectan arquitectura, urbanismo, construcción, estrategia y comunicación.', image: blogCover, type: 'article' },
+}
+
+const upsertMeta = (selector: string, attributes: Record<string, string>, content: string) => {
+  let element = document.head.querySelector(selector) as HTMLMetaElement | null
+  if (!element) { element = document.createElement('meta'); document.head.appendChild(element) }
+  Object.entries(attributes).forEach(([key, value]) => element?.setAttribute(key, value))
+  element.setAttribute('content', content)
+}
+
+function updateSeoMetadata(pathname: string) {
+  const normalized = pathname.replace(/\/$/, '') || '/'
+  const company = companies.find((item) => `/empresas/${item.slug}` === normalized)
+  const data = company
+    ? { title: `${company.name} | Nodo Arq Lab`, description: `${company.role}. ${company.text}`, image: heroImage, type: 'profile' }
+    : seoByPath[normalized] || seoByPath['/']
+  const canonical = `https://nodoarqlab.com${normalized === '/' ? '/' : normalized}`
+  document.title = data.title
+  upsertMeta('meta[name="description"]', { name: 'description' }, data.description)
+  upsertMeta('meta[name="robots"]', { name: 'robots' }, 'index, follow, max-image-preview:large')
+  let canonicalLink = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null
+  if (!canonicalLink) { canonicalLink = document.createElement('link'); canonicalLink.rel = 'canonical'; document.head.appendChild(canonicalLink) }
+  canonicalLink.href = canonical
+  upsertMeta('meta[property="og:type"]', { property: 'og:type' }, data.type === 'article' ? 'article' : 'website')
+  upsertMeta('meta[property="og:title"]', { property: 'og:title' }, data.title)
+  upsertMeta('meta[property="og:description"]', { property: 'og:description' }, data.description)
+  upsertMeta('meta[property="og:url"]', { property: 'og:url' }, canonical)
+  upsertMeta('meta[property="og:image"]', { property: 'og:image' }, `https://nodoarqlab.com${data.image}`)
+  upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title' }, data.title)
+  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description' }, data.description)
+  upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image' }, `https://nodoarqlab.com${data.image}`)
+}
+
 function Logo({ variant = 'negative' }: { variant?: 'positive' | 'negative' }) {
   return <img className="official-logo" src={variant === 'negative' ? '/images/nodo-logo-negative-transparent.png' : '/images/nodo-logo-positive-transparent.png'} alt="Nodo Arq Lab" />
 }
@@ -199,6 +235,9 @@ function App() {
     window.addEventListener('scroll', onScroll)
     return () => window.removeEventListener('scroll', onScroll)
   }, [isBlog, isCompanyProfile])
+  useEffect(() => {
+    updateSeoMetadata(window.location.pathname)
+  }, [isBlogArticle, isBlog, isCompanyProfile, company?.slug])
   return <div className={`site-shell ${isBlog ? 'blog-shell' : ''}`}><SiteHeader isBlog={isBlog} isInnerPage={isCompanyProfile} menuOpen={menuOpen} setMenuOpen={setMenuOpen} scrolled={scrolled} />{isBlogArticle ? <BlogArticlePage /> : isBlog ? <BlogPage /> : isCompanyProfile && company ? <CompanyProfilePage company={company} /> : <HomePage />}<SiteFooter /></div>
 }
 
