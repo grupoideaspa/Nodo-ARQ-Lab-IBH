@@ -17,4 +17,4 @@ El formulario de contacto usa un envío HTML nativo al [Google Form de Nodo Arq 
 
 ## Sincronización
 
-El sitio canónico se mantiene en Manus. Para reflejar cambios aceptados en GitHub, seguir [`MANUS_GITHUB_SYNC.md`](./MANUS_GITHUB_SYNC.md), trabajar en una rama `review/*` y abrir un Pull Request. No hacer push directo a `main`.
+Manus es la superficie de desarrollo y publicación; GitHub mantiene el mirror versionado del sitio. Para reflejar cada checkpoint aceptado en GitHub, seguir [`MANUS_GITHUB_SYNC.md`](./MANUS_GITHUB_SYNC.md), comparar el estado completo, trabajar en una rama `review/*` y abrir un Pull Request. No hacer push directo a `main`. La publicación en Manus no debe asumirse como una actualización automática de GitHub o Cloudflare.
