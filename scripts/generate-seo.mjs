@@ -21,6 +21,12 @@ const routes = [
 const keywords = 'Nodo Arq Lab, arquitectura Panamá, urbanismo Panamá, real estate Panamá, construcción, diseño urbano'
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char])
 const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c')
+const gtm = `<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K2225KSH"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>`
 
 function metadata(route) {
   const canonical = `${origin}${route.path === '/' ? '/' : route.path}`
@@ -36,12 +42,13 @@ function metadata(route) {
 }
 
 function render(template, route) {
-  const head = `<meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <meta name="theme-color" content="#0b1115" />\n    <title>${escape(route.title)}</title>\n    ${metadata(route)}`
+  const head = `<meta charset="UTF-8" />\n    <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n    <meta name="theme-color" content="#0b1115" />\n    <title>${escape(route.title)}</title>\n    ${metadata(route)}\n    ${gtm}\n    ${runtimeAssets}`
   const bodyFallback = `<noscript><main><h1>${escape(route.h1)}</h1><p>${escape(route.description)}</p><p>JavaScript es necesario para la experiencia interactiva de Nodo Arq Lab.</p></main></noscript>`
   return template.replace(/<head>[\s\S]*?<\/head>/, `<head>\n    ${head}\n  </head>`).replace('<div id="root"></div>', `<div id="root"></div>${bodyFallback}`)
 }
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+const runtimeAssets = (template.match(/<script type="module"[^>]*><\/script>|<link rel="stylesheet"[^>]*>/g) || []).join('\n    ')
 for (const route of routes) {
   const output = route.path === '/' ? path.join(dist, 'index.html') : path.join(dist, route.path.slice(1), 'index.html')
   fs.mkdirSync(path.dirname(output), { recursive: true })
